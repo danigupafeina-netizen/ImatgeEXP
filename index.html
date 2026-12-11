@@ -80,7 +80,7 @@ button.sec{background:var(--mut)}
 </section>
 
 <section id="ready" class="screen" style="background:#000">
-  <p style="color:#444">Lista. Esperando la orden del mando.<br>Plan B: toca 3 veces la esquina superior izquierda.</p>
+  <p style="color:#666">Lista. Esperando la orden del mando.<br>Plan B: toca 3 veces la esquina superior izquierda.<br><span id="rinfo"></span></p>
 </section>
 
 <section id="call" class="screen">
@@ -126,7 +126,8 @@ const pub=(topic,obj)=>{clients.forEach(c=>{if(c.connected)try{c.publish(topic,J
 
 function connectAll(topics,onMsg,setInfo){
   if(typeof mqtt==='undefined'){setInfo('No se pudo cargar la conexión. Revisa internet y recarga.');return}
-  const upd=()=>{const n=clients.filter(c=>c.connected).length;setInfo(n?'servidores conectados: '+n+' de '+BROKERS.length:'conectando con el servidor…')};
+  const NAMES=['emqx','hivemq','mosquitto'];
+  const upd=()=>{setInfo('sala '+BASE().slice(6)+' · '+clients.map((c,i)=>NAMES[i]+(c.connected?' ✓':' ✗')).join(' · '))};
   clients=BROKERS.map(url=>{
     const c=mqtt.connect(url,{clientId:'hm_'+uid(),clean:true,reconnectPeriod:3000,connectTimeout:8000,keepalive:20});
     c.on('connect',()=>{c.subscribe(topics,{qos:0});upd()});
@@ -151,7 +152,7 @@ function startTablet(){
     if(seen(d.m))return;
     if(d.cmd==='ring'){if(!armed){tell('notready');return} if(!inCall)startCall()}
     if(d.cmd==='stop'&&inCall)endCall('llamada finalizada');
-  },m=>{$('conn').textContent='Esperando al mando… ('+m+')'});
+  },m=>{$('conn').textContent='Esperando al mando… ('+m+')';$('rinfo').textContent=m});
   setInterval(hb,3000);
 }
 
