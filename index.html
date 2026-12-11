@@ -1,114 +1,298 @@
 <!DOCTYPE html>
-<html lang="ca">
+<html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Què és consum? Descobreix-ho a la ciutat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Llamada roomscape</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#2fb344">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Llamada">
 <style>
-:root{--ink:#1b1340;--paper:#f6f4ff;--v:#5b3df5;--pink:#ff3d7f;--mint:#17a673;--sun:#ffd23f}
+:root{--bg:#f2f2f5;--fg:#16161a;--card:#fff;--mut:#6b6b76;--ok:#2fb344;--no:#e5484d;--ac:#3b5bdb;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#121216;--fg:#f2f2f5;--card:#1c1c22;--mut:#9a9aa6}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
-main{max-width:980px;margin:0 auto;padding:16px 18px 40px}
-h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:6px 0 12px;font-weight:900;letter-spacing:-.02em}
-h2{margin:0 0 8px;font-size:24px;line-height:1.2;font-weight:800}
-.def{background:var(--sun);border-radius:16px;padding:14px 18px;margin-bottom:16px;font-weight:600}
-.def b{font-weight:900}
-svg{width:100%;height:auto;display:block;border-radius:18px;border:3px solid var(--ink);background:#bfe3ff}
-.hot{cursor:pointer;outline:none}
-.hit{fill:rgba(255,255,255,.001);stroke:transparent;stroke-width:3}
-.hot:hover .hit,.hot:focus-visible .hit{fill:rgba(91,61,245,.18);stroke:var(--v)}
-.hot.sel .hit{stroke:var(--pink);stroke-dasharray:6 4;fill:rgba(255,61,127,.12)}
-.mk{pointer-events:none}
-.mk circle{fill:#fff;stroke:var(--ink);stroke-width:2}
-.mk text{fill:var(--ink);font:800 13px sans-serif;text-anchor:middle}
-.done .mk circle{fill:var(--mint)}
-.done .mk text{fill:#fff}
-.bar{display:flex;justify-content:space-between;align-items:center;margin:12px 2px;font-weight:800}
-#panel{background:#fff;border-radius:18px;border-left:8px solid var(--v);padding:18px 20px;min-height:170px;box-shadow:0 8px 24px rgba(27,19,64,.1)}
-#panel.yes{border-color:var(--mint)}#panel.no{border-color:var(--pink)}
-.tags{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-.tag{border-radius:999px;padding:3px 14px;font-weight:800;font-size:15px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink)}
-.tag.y{background:var(--mint);color:#fff;box-shadow:none}.tag.n{background:var(--pink);color:#fff;box-shadow:none}
-ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
-li{display:flex;gap:10px;align-items:flex-start}
-li i{font-style:normal;font-weight:900;width:24px;height:24px;border-radius:50%;flex:none;text-align:center;line-height:24px;color:#fff}
-li i.y{background:var(--mint)}li i.n{background:var(--pink)}
-.hint{color:#5d5688}
-button.r{font:inherit;font-weight:800;border:0;border-radius:12px;background:var(--ink);color:#fff;padding:6px 14px;cursor:pointer}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.screen{display:none;min-height:100%;padding:24px;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.screen.on{display:flex}
+.card{background:var(--card);border-radius:20px;padding:24px;width:100%;max-width:440px;text-align:left}
+h1{font-size:1.4rem;margin:0 0 6px}
+p{color:var(--mut);margin:0 0 16px;line-height:1.45}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=file]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--mut);background:transparent;color:var(--fg);font-size:1rem}
+button{font:inherit;border:0;border-radius:14px;padding:14px 20px;background:var(--ac);color:#fff;font-weight:600;width:100%;margin-top:14px;cursor:pointer}
+button:disabled{opacity:.4}
+button.sec{background:var(--mut)}
+.hint{font-size:.9rem}
+#status{font-weight:600;margin-top:14px;color:var(--fg)}
+#call{background:#0d0d12;color:#fff;justify-content:space-between;padding:12vh 24px 10vh}
+.avatar{width:120px;height:120px;border-radius:50%;background:#2b2b36;display:grid;place-items:center;font-size:3rem;margin:0 auto 20px}
+.name{font-size:2rem;font-weight:600}
+.sub{color:#b4b4c0;margin-top:6px}
+.btns{display:flex;gap:80px;justify-content:center}
+.rb{width:76px;height:76px;border-radius:50%;padding:0;margin:0;display:grid;place-items:center;font-size:1.8rem}
+.rb.ok{background:var(--ok);animation:pulse 1s infinite}
+.rb.no{background:var(--no)}
+@keyframes pulse{50%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.rb.ok{animation:none}}
+#big{height:46vh;font-size:1.8rem;background:var(--ok);border-radius:28px}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </head>
 <body>
-<main>
-<div class="def">📘 <b>Consum</b> és l’acció de comprar un bé o contractar un servei entre una <b>persona consumidora</b> i un <b>professional</b>. Toca cada escena i comprova si ho compleix.</div>
-<svg id="sc" viewBox="0 0 900 520" role="group" aria-label="Escena d’una ciutat amb persones consumint"></svg>
-<div class="bar"><span id="cnt">Descobert: 0/12</span><button class="r" id="rs">Reinicia</button></div>
-<div id="panel" aria-live="polite"><h2>Toca la imatge</h2><p class="hint">Cada punt amb un <b>?</b> amaga una situació quotidiana. Descobreix si és un bé o un servei i si és consum.</p></div>
-</main>
+
+<section id="start" class="screen on">
+  <div class="card">
+    <h1>Llamada para el roomscape</h1>
+    <p>Abre esta página en los dos dispositivos y elige el papel de cada uno. Se enlazan solos con el mismo código.</p>
+    <label for="code">Código de la sala</label>
+    <input id="code" type="text" value="hellomoto2026" autocapitalize="off" autocomplete="off">
+    <button id="pickTablet">Esta es la tablet (la que suena)</button>
+    <button id="pickRemote" class="sec">Este es mi móvil (el mando)</button>
+    <p class="hint" style="margin-top:14px">Atajos: añade <b>#tablet</b> o <b>#mando</b> al final de la dirección para saltarte este paso.</p>
+  </div>
+</section>
+
+<section id="setup" class="screen">
+  <div class="card">
+    <h1>Configurar la tablet</h1>
+    <details id="cfg"><summary style="cursor:pointer;font-weight:600">Configuración (audio, tono, nombre)</summary>
+    <label for="nombre">Quién llama</label>
+    <input id="nombre" type="text" value="Dr. House" readonly>
+    <p class="hint">Todo lo que elijas aquí queda guardado en esta tablet. La próxima vez solo tienes que pulsar «Dejar lista».</p>
+    <label for="ring">Tono de llamada (opcional)</label>
+    <input id="ring" type="file" accept="audio/*">
+    <p class="hint" id="ringInfo"></p>
+    <label for="voz">Audio al contestar</label>
+    <input id="voz" type="file" accept="audio/*">
+    <p class="hint" id="vozInfo"></p>
+    </details>
+    <button id="arm" disabled>Dejar lista</button>
+    <button id="test" class="sec">Probar ahora</button>
+    <button id="clear" class="sec">Borrar lo guardado</button>
+    <button id="chrole" class="sec">Cambiar de papel</button>
+    <p id="conn" class="hint" style="margin-top:14px"></p>
+  </div>
+</section>
+
+<section id="ready" class="screen" style="background:#000">
+  <p style="color:#444">Lista. Esperando la orden del mando.<br>Plan B: toca 3 veces la esquina superior izquierda.</p>
+</section>
+
+<section id="call" class="screen">
+  <div>
+    <div class="avatar">🩺</div>
+    <div class="name" id="callName"></div>
+    <div class="sub" id="callSub">llamada entrante…</div>
+  </div>
+  <div class="btns" id="btns">
+    <button class="rb no" id="decline" aria-label="Rechazar">✕</button>
+    <button class="rb ok" id="answer" aria-label="Contestar">✆</button>
+  </div>
+</section>
+
+<section id="remote" class="screen">
+  <div class="card">
+    <h1>Mando</h1>
+    <p id="tabInfo">Buscando la tablet…</p>
+    <button id="big">Hacer sonar la tablet</button>
+    <button id="stopBtn" class="sec">Cortar llamada</button>
+    <button id="chrole2" class="sec">Cambiar de papel</button>
+    <p id="status"></p>
+  </div>
+</section>
+
 <script>
-var D={
-aixeta:{n:'Aigua de l’aixeta',t:'Servei',c:1,p:1,w:'L’aigua arriba a casa pel servei de subministrament que has contractat amb una empresa professional, i el pagues amb la factura. Hi ha contracte, per tant és consum.'},
-llum:{n:'La llum de casa',t:'Servei',c:1,p:1,w:'La llum és un servei de subministrament elèctric: contractes amb una companyia elèctrica i pagues la factura. Persona consumidora + professional = consum.'},
-energia:{n:'Energia: el gas de casa',t:'Servei',c:1,p:1,w:'El gas de la calefacció o de la cuina arriba per un contracte amb una empresa de subministrament, i pagues l’energia que fas servir. És consum.'},
-electricitat:{n:'Electricitat: carregar el cotxe',t:'Servei',c:1,p:1,w:'Carregar un cotxe elèctric en un punt públic és contractar un servei de recàrrega amb l’empresa que l’opera, i pagues l’electricitat que fas servir. Hi ha professional: és consum.'},
-ampolla:{n:'Ampolla d’aigua',t:'Bé',c:1,p:1,w:'Una ampolla d’aigua comprada en una botiga és un bé: un objecte que passa a ser teu. Qui te la ven és un establiment professional: és consum. Compara-ho amb l’aigua de l’aixeta, que és un servei.'},
-alimentacio:{n:'Alimentació: la fruiteria',t:'Bé',c:1,p:1,w:'Comprar fruita i verdura en una parada de mercat amb llicència és comprar un bé a un professional. És consum, i si hi ha un problema pots reclamar.'},
-entrepa:{n:'Un entrepà',t:'Bé',c:1,p:1,w:'L’entrepà que compres en una fleca o bocateria és un bé (menjar). El comerç és un professional i tu ets persona consumidora: és consum. Si te l’has fet tu a casa, no ho seria: ni compres res ni hi ha cap professional.'},
-cafe:{n:'Un cafè a la cafeteria',t:'Bé i servei',c:1,p:1,w:'Quan demanes un cafè compres un bé (el cafè) i fas servir un servei (la taula, que te’l portin, el local). Hi ha professional i persona consumidora: és consum.'},
-xarxes:{n:'Xarxes socials',t:'Servei digital',c:1,p:1,w:'Fer servir una xarxa social és un servei digital: acceptes unes condicions d’ús amb una empresa. No pagues amb diners sinó amb les teves dades i veient anuncis, però igualment hi ha una persona consumidora i un professional. És consum i tens drets.'},
-online:{n:'Compres online',t:'Bé',c:1,p:1,w:'El producte que compres a una botiga online és un bé, i el contracte es fa a distància. El repartidor només transporta el paquet: el contracte és amb la botiga, que és la professional. És consum, amb 14 dies per desistir.'},
-transport:{n:'Transport públic',t:'Servei',c:1,p:1,w:'El bitllet d’autobús, metro o tren és contractar un servei de transport amb una empresa, pública o privada. L’operador és un professional: és consum.'},
-ambulant:{n:'Venda ambulant sense llicència',t:'Bé',c:0,p:0,w:'Aquí sí que es compra un bé (una bossa), però segons la nostra definició no és consum: qui ven no és un professional perquè no té llicència per vendre. Sense llicència no hi ha factura, garanties ni lloc on reclamar, i el producte pot ser una falsificació. Si el venedor tingués llicència municipal, com una parada de mercat, sí seria consum.'}
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
+const safe=async f=>{try{return await f()}catch(e){return null}};
+const PID=()=>'hmoto-'+($('code').value||'sala').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+let ringURL=null,vozURL=null,ac=null,ringTimer=null,ringAudio=null,vozAudio=null,testing=false,armed=false,inCall=false,wake=null;
+
+/* ---------- conexión por servidores (funciona con datos móviles) ---------- */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+const BASE=()=>'hmoto/'+($('code').value||'sala').toLowerCase().replace(/[^a-z0-9]/g,'');
+const uid=()=>Math.random().toString(36).slice(2,10);
+const ME=uid();
+let clients=[], seenIds=new Set();
+const seen=m=>{if(!m)return false;if(seenIds.has(m))return true;seenIds.add(m);if(seenIds.size>200)seenIds=new Set([m]);return false};
+const anyConn=()=>clients.some(c=>c.connected);
+const pub=(topic,obj)=>{clients.forEach(c=>{if(c.connected)try{c.publish(topic,JSON.stringify(obj),{qos:0})}catch(e){}})};
+
+function connectAll(topics,onMsg,setInfo){
+  if(typeof mqtt==='undefined'){setInfo('No se pudo cargar la conexión. Revisa internet y recarga.');return}
+  const upd=()=>{const n=clients.filter(c=>c.connected).length;setInfo(n?'servidores conectados: '+n+' de '+BROKERS.length:'conectando con el servidor…')};
+  clients=BROKERS.map(url=>{
+    const c=mqtt.connect(url,{clientId:'hm_'+uid(),clean:true,reconnectPeriod:3000,connectTimeout:8000,keepalive:20});
+    c.on('connect',()=>{c.subscribe(topics,{qos:0});upd()});
+    c.on('close',upd);
+    c.on('error',()=>{});
+    c.on('message',(t,p)=>{let d=null;try{d=JSON.parse(p.toString())}catch(e){}if(d)onMsg(t,d)});
+    return c;
+  });
+  upd();setInterval(upd,2000);
+}
+
+/* TABLET: recibe órdenes y avisa de que está viva */
+const hb=()=>pub(BASE()+'/hb',{id:ME,s:armed?'ready':'notready'});
+function tell(s){
+  if(s==='ready'||s==='notready'){hb();return}
+  pub(BASE()+'/evt',{id:ME,e:s});
+  if(s==='ended')setTimeout(hb,500);
+}
+function startTablet(){
+  const B=BASE();
+  connectAll([B+'/cmd'],(t,d)=>{
+    if(seen(d.m))return;
+    if(d.cmd==='ring'){if(!armed){tell('notready');return} if(!inCall)startCall()}
+    if(d.cmd==='stop'&&inCall)endCall('llamada finalizada');
+  },m=>{$('conn').textContent='Esperando al mando… ('+m+')'});
+  setInterval(hb,3000);
+}
+
+/* MANDO: envía órdenes y ve el estado de la tablet */
+let peers={}, srvInfo='conectando con el servidor…';
+function render(){
+  const live=Object.values(peers).filter(p=>Date.now()-p.t<9000);
+  const txt=live.some(p=>p.s==='ready')?'Tablet lista.':live.length?'Tablet conectada, pero falta pulsar «Dejar lista».':'Buscando la tablet…';
+  $('tabInfo').textContent=txt+' ('+srvInfo+')';
+}
+function startRemote(){
+  const B=BASE();
+  connectAll([B+'/hb',B+'/evt'],(t,d)=>{
+    if(t.endsWith('/hb')){peers[d.id]={s:d.s,t:Date.now()};render();return}
+    const e=d.e;
+    if(e==='notready')$('status').textContent='La tablet no está lista.';
+    if(e==='ringing')$('status').textContent='Sonando…';
+    if(e==='answered')$('status').textContent='Han contestado. Reproduciendo audio.';
+    if(e==='declined')$('status').textContent='Han rechazado. Volverá a sonar.';
+    if(e==='ended')$('status').textContent='Llamada terminada.';
+  },m=>{srvInfo=m;render()});
+  setInterval(render,2000);
+}
+function cmd(c){
+  if(anyConn()){pub(BASE()+'/cmd',{cmd:c,m:uid()});return true}
+  $('status').textContent='Sin conexión con el servidor.';return false;
+}
+$('big').onclick=()=>{if(cmd('ring'))$('status').textContent='Orden enviada…'};
+$('stopBtn').onclick=()=>{cmd('stop')};
+
+/* ---------- configuración guardada ---------- */
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const LSset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('hmoto',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbPut=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+const idbGet=async k=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
+const idbDel=async k=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+async function exists(u){try{const r=await fetch(u,{method:'HEAD',cache:'no-store'});return r.ok&&!/text\/html/.test(r.headers.get('content-type')||'')}catch(e){return false}}
+
+$('code').value=LS('code')||'hellomoto2026';
+$('code').oninput=()=>LSset('code',$('code').value);
+$('nombre').value='Dr. House';
+
+async function loadConfig(){
+  const sv=await safe(()=>idbGet('voz')), sr=await safe(()=>idbGet('ring'));
+  if(sv){vozURL=URL.createObjectURL(sv);$('vozInfo').textContent='Guardado: '+(sv.name||'audio')}
+  else if(await exists('audio.mp3')){vozURL='audio.mp3';$('vozInfo').textContent='Usando audio.mp3 del repositorio'}
+  else{vozURL=null;$('vozInfo').textContent='Todavía no hay audio. Elige uno.'}
+  if(sr){ringURL=URL.createObjectURL(sr);$('ringInfo').textContent='Guardado: '+(sr.name||'tono')}
+  else if(await exists('tono.mp3')){ringURL='tono.mp3';$('ringInfo').textContent='Usando tono.mp3 del repositorio'}
+  else{ringURL=null;$('ringInfo').textContent='Sin tono propio: suena un tono de teléfono normal.'}
+  $('arm').disabled=!vozURL;
+  $('cfg').open=!vozURL;
+}
+$('voz').onchange=async e=>{const f=e.target.files[0];if(f){await safe(()=>idbPut('voz',f));await loadConfig()}};
+$('ring').onchange=async e=>{const f=e.target.files[0];if(f){await safe(()=>idbPut('ring',f));await loadConfig()}};
+$('clear').onclick=async()=>{
+  if(!confirm('¿Borrar el audio y el tono guardados en esta tablet?'))return;
+  await safe(()=>idbDel('voz'));await safe(()=>idbDel('ring'));
+  $('voz').value='';$('ring').value='';await loadConfig();
 };
-var svg=document.getElementById('sc'),panel=document.getElementById('panel'),seen={};
-function P(x,f,c,h){return '<circle cx="'+x+'" cy="'+(f-62)+'" r="10" fill="'+(h||'#f1c27d')+'"/><rect x="'+(x-10)+'" y="'+(f-52)+'" width="20" height="34" rx="9" fill="'+c+'"/><rect x="'+(x-9)+'" y="'+(f-20)+'" width="7" height="20" rx="3" fill="#1b1340"/><rect x="'+(x+2)+'" y="'+(f-20)+'" width="7" height="20" rx="3" fill="#1b1340"/>'}
-function H(id,x,y,w,h,inner){return '<g class="hot" data-id="'+id+'" tabindex="0" role="button" aria-label="'+D[id].n+'">'+inner+'<rect class="hit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10"/><g class="mk"><circle cx="'+(x+w-8)+'" cy="'+(y+8)+'" r="10"/><text x="'+(x+w-8)+'" y="'+(y+13)+'">?</text></g></g>'}
-function build(){
-var s='<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ff"/><stop offset="1" stop-color="#ffe6c4"/></linearGradient></defs>';
-s+='<rect width="900" height="420" fill="url(#sk)"/><circle cx="780" cy="80" r="34" fill="#ffd23f"/>';
-s+='<path d="M0 300 L120 210 L230 270 L360 190 L520 280 L650 215 L780 270 L900 230 L900 400 L0 400Z" fill="#8d9be0"/><path d="M0 345 L140 285 L300 335 L470 275 L640 338 L820 288 L900 322 L900 400 L0 400Z" fill="#6c7fcf"/>';
-s+='<rect x="0" y="372" width="900" height="30" fill="#6ec1d8"/>';
-[[250,350,22],[430,340,26],[535,352,20],[672,345,24],[880,350,20]].forEach(function(b){s+='<rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]*2+'" height="'+(402-b[1])+'" fill="#d6d3ee"/>'});
-s+='<rect y="400" width="900" height="50" fill="#ddd8f0"/><rect y="450" width="900" height="70" fill="#4a4468"/>';
-for(var i=0;i<9;i++)s+='<rect x="'+(i*105+20)+'" y="482" width="60" height="6" fill="#ffd23f"/>';
-/* apartment */
-s+='<rect x="20" y="100" width="220" height="300" fill="#f7c9a9"/><rect x="14" y="92" width="232" height="14" fill="#1b1340"/>';
-[240,320].forEach(function(y){[34,104,174].forEach(function(x){s+='<rect x="'+x+'" y="'+y+'" width="58" height="55" fill="#cfe7f7" stroke="#1b1340" stroke-width="2"/>'})});
-s+='<rect x="120" y="350" width="40" height="50" fill="#7a4a2a"/>';
-[34,104,174].forEach(function(x){s+='<rect x="'+x+'" y="140" width="58" height="70" fill="#fff7d6" stroke="#1b1340" stroke-width="3"/>'});
-s+=H('aixeta',34,140,58,70,'<rect x="50" y="156" width="22" height="6" fill="#8a8aa0"/><rect x="50" y="156" width="6" height="14" fill="#8a8aa0"/><circle cx="53" cy="178" r="3" fill="#3b8bff"/><circle cx="53" cy="188" r="3" fill="#3b8bff"/><rect x="42" y="194" width="42" height="12" rx="3" fill="#dfe6ee" stroke="#1b1340"/>');
-s+=H('llum',104,140,58,70,'<line x1="133" y1="140" x2="133" y2="166" stroke="#1b1340" stroke-width="2"/><circle cx="133" cy="178" r="22" fill="#ffd23f" opacity=".35"/><circle cx="133" cy="178" r="10" fill="#ffd23f" stroke="#1b1340" stroke-width="2"/>');
-s+=H('energia',174,140,58,70,'<rect x="186" y="172" width="34" height="28" rx="4" fill="#e8e8f0" stroke="#1b1340" stroke-width="2"/><path d="M203 150 q-9 11 0 20 q9-9 0-20z" fill="#ff7a3d"/><path d="M203 158 q-4 6 0 10 q4-4 0-10z" fill="#ffd23f"/>');
-/* cafeteria */
-s+='<rect x="255" y="250" width="170" height="150" fill="#8fd0b5"/><path d="M245 250 H435 L425 288 H255Z" fill="#ff3d7f"/>';
-[265,305,345,385].forEach(function(x){s+='<rect x="'+x+'" y="250" width="20" height="38" fill="#fff" opacity=".85"/>'});
-s+='<rect x="300" y="218" width="90" height="26" rx="4" fill="#1b1340"/><text x="345" y="237" fill="#fff" font-weight="800" font-size="16" text-anchor="middle" font-family="sans-serif">CAFÈ</text><rect x="270" y="296" width="140" height="62" fill="#e8f6ff" stroke="#1b1340" stroke-width="2"/>';
-s+=H('cafe',305,345,105,62,P(335,402,'#ff3d7f')+'<ellipse cx="370" cy="380" rx="26" ry="5" fill="#1b1340"/><rect x="368" y="380" width="4" height="22" fill="#1b1340"/><rect x="364" y="368" width="12" height="11" rx="2" fill="#fff" stroke="#1b1340"/><path d="M367 364 q-3-6 0-10 M373 364 q-3-6 0-10" stroke="#fff" stroke-width="2" fill="none"/>');
-/* fruit stall */
-s+=H('alimentacio',435,315,110,90,P(490,402,'#17a673')+'<rect x="440" y="320" width="100" height="18" fill="#ffd23f"/><rect x="450" y="320" width="14" height="18" fill="#ff9a3d"/><rect x="480" y="320" width="14" height="18" fill="#ff9a3d"/><rect x="510" y="320" width="14" height="18" fill="#ff9a3d"/><rect x="441" y="338" width="3" height="62" fill="#1b1340"/><rect x="536" y="338" width="3" height="62" fill="#1b1340"/><rect x="440" y="374" width="100" height="28" fill="#a9743f"/><circle cx="458" cy="368" r="8" fill="#e63946"/><circle cx="476" cy="368" r="8" fill="#ff9a3d"/><circle cx="494" cy="368" r="8" fill="#7bc043"/><circle cx="512" cy="368" r="8" fill="#e63946"/><circle cx="527" cy="368" r="8" fill="#ffd23f"/>');
-/* EV */
-s+=H('electricitat',525,340,130,80,'<rect x="548" y="372" width="102" height="30" rx="10" fill="#17a6a6"/><path d="M570 372 q8-24 32-24 h22 q12 0 18 24z" fill="#17a6a6"/><circle cx="575" cy="404" r="10" fill="#1b1340"/><circle cx="630" cy="404" r="10" fill="#1b1340"/><rect x="530" y="350" width="14" height="52" rx="3" fill="#fff" stroke="#1b1340" stroke-width="2"/><circle cx="537" cy="360" r="3" fill="#17a673"/><path d="M544 380 Q556 398 572 386" stroke="#1b1340" stroke-width="3" fill="none"/>');
-/* bus */
-s+=H('transport',690,312,175,103,'<rect x="715" y="325" width="150" height="82" rx="10" fill="#3b8bff"/><rect x="725" y="335" width="28" height="26" fill="#dff1ff"/><rect x="758" y="335" width="28" height="26" fill="#dff1ff"/><rect x="791" y="335" width="28" height="26" fill="#dff1ff"/><rect x="824" y="335" width="30" height="40" fill="#dff1ff"/><rect x="715" y="378" width="150" height="8" fill="#fff"/><circle cx="750" cy="408" r="13" fill="#1b1340"/><circle cx="830" cy="408" r="13" fill="#1b1340"/><rect x="704" y="330" width="5" height="78" fill="#1b1340"/><rect x="694" y="316" width="26" height="18" rx="3" fill="#ff3d7f"/><text x="707" y="330" fill="#fff" font-weight="800" font-size="13" text-anchor="middle" font-family="sans-serif">B</text>');
-/* people in foreground */
-s+=H('ampolla',90,372,58,75,P(110,440,'#5b3df5')+'<rect x="122" y="394" width="9" height="22" rx="3" fill="#7fd4ff" stroke="#1b1340"/><rect x="124" y="389" width="5" height="5" fill="#1b1340"/>');
-s+=H('xarxes',165,340,92,108,P(195,440,'#ff3d7f','#c68642')+'<rect x="204" y="396" width="9" height="15" rx="2" fill="#1b1340"/><circle cx="208" cy="402" r="9" fill="#9fe" opacity=".4"/><text x="226" y="372" fill="#ff3d7f" font-size="22" font-family="sans-serif">♥</text><text x="240" y="392" fill="#5b3df5" font-size="16" font-family="sans-serif">♥</text>');
-s+=H('entrepa',255,368,98,68,'<rect x="255" y="420" width="92" height="8" fill="#7a4a2a"/><rect x="262" y="428" width="5" height="10" fill="#7a4a2a"/><rect x="335" y="428" width="5" height="10" fill="#7a4a2a"/>'+P(292,424,'#17a673','#8d5524')+'<rect x="304" y="398" width="22" height="9" rx="4" fill="#e8b76a" stroke="#1b1340"/><rect x="306" y="402" width="18" height="2" fill="#7bc043"/>');
-s+=H('online',440,388,76,62,P(470,445,'#ffd23f')+'<rect x="482" y="402" width="28" height="24" fill="#c98e4f" stroke="#1b1340" stroke-width="2"/><rect x="494" y="402" width="5" height="24" fill="#f4dcb0"/>');
-s+=H('ambulant',570,383,138,70,'<rect x="582" y="434" width="86" height="16" fill="#c7364f"/><rect x="590" y="418" width="16" height="16" rx="2" fill="#1b1340"/><rect x="612" y="420" width="16" height="14" rx="2" fill="#ff9a3d"/><rect x="634" y="418" width="16" height="16" rx="2" fill="#3b8bff"/><path d="M594 418 q4-8 8 0 M638 418 q4-8 8 0" stroke="#fff" fill="none" stroke-width="2"/>'+P(690,446,'#6c7fcf','#a0522d'));
-svg.innerHTML=s;
+const resetRole=()=>{LSset('rol','');location.href=location.pathname};
+$('chrole').onclick=resetRole;$('chrole2').onclick=resetRole;
+
+/* ---------- selección de papel ---------- */
+function pickTablet(){LSset('rol','tablet');show('setup');loadConfig();startTablet()}
+function pickRemote(){LSset('rol','mando');show('remote');startRemote()}
+$('pickTablet').onclick=pickTablet;
+$('pickRemote').onclick=pickRemote;
+const startRole=location.hash==='#tablet'?'tablet':location.hash==='#mando'?'mando':LS('rol');
+if(startRole==='tablet')pickTablet();
+else if(startRole==='mando')pickRemote();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- llamada ---------- */
+
+function startBeeps(){
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const burst=()=>{[0,0.35].forEach(d=>{
+    const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;
+    o.frequency.value=440;o2.frequency.value=480;o.connect(g);o2.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.setValueAtTime(.5,t+.28);g.gain.linearRampToValueAtTime(0,t+.3);
+    o.start(t);o2.start(t);o.stop(t+.32);o2.stop(t+.32);});};
+  burst();ringTimer=setInterval(burst,2200);
 }
-function show(id){
-var d=D[id],c=d.c;seen[id]=1;
-[].forEach.call(svg.querySelectorAll('.hot'),function(g){g.classList.toggle('sel',g.dataset.id==id);if(seen[g.dataset.id])g.classList.add('done')});
-document.getElementById('cnt').textContent='Descobert: '+Object.keys(seen).length+'/12';
-function li(ok,t){return '<li><i class="'+(ok?'y':'n')+'">'+(ok?'✓':'✕')+'</i><span>'+t+'</span></li>'}
-panel.className=c?'yes':'no';
-panel.innerHTML='<h2>'+d.n+'</h2><div class="tags"><span class="tag">'+d.t+'</span><span class="tag '+(c?'y':'n')+'">'+(c?'Sí és consum':'No és consum')+'</span></div><p>'+d.w+'</p><ul>'+li(1,'Hi ha una persona consumidora')+li(1,'Es compra un bé o es contracta un servei')+li(d.p,d.p?'L’altra part és un professional':'L’altra part <b>no</b> és un professional (no té llicència)')+'</ul>'+(Object.keys(seen).length==12?'<p style="margin-top:14px;font-weight:800">🎉 Ho has descobert tot! Fixa’t en què tenen en comú els 11 consums… i què falla a l’únic que no ho és.</p>':'');
+function stopRing(){
+  clearInterval(ringTimer);ringTimer=null;
+  if(ringAudio){ringAudio.pause();ringAudio=null}
+  if(navigator.vibrate)navigator.vibrate(0);
 }
-svg.addEventListener('click',function(e){var g=e.target.closest('.hot');if(g)show(g.dataset.id)});
-svg.addEventListener('keydown',function(e){var g=e.target.closest&&e.target.closest('.hot');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();show(g.dataset.id)}});
-document.getElementById('rs').onclick=function(){seen={};build();document.getElementById('cnt').textContent='Descobert: 0/12';panel.className='';panel.innerHTML='<h2>Toca la imatge</h2><p class="hint">Cada punt amb un <b>?</b> amaga una situació quotidiana. Descobreix si és un bé o un servei i si és consum.</p>'};
-build();
+function startCall(){
+  inCall=true;
+  $('callName').textContent='Dr. House';
+  $('callSub').textContent='llamada entrante…';
+  $('btns').style.display='flex';
+  show('call');
+  if(ringURL){ringAudio=new Audio(ringURL);ringAudio.loop=true;ringAudio.play().catch(()=>{})}
+  else startBeeps();
+  if(navigator.vibrate)navigator.vibrate([800,600,800,600,800,600,800]);
+  tell('ringing');
+}
+function endCall(msg){
+  stopRing();
+  if(vozAudio)vozAudio.pause();
+  $('btns').style.display='none';$('callSub').textContent=msg;
+  tell('ended');
+  setTimeout(()=>{inCall=false;testing?show('setup'):show('ready')},2000);
+}
+$('arm').onclick=async()=>{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  vozAudio=new Audio(vozURL);vozAudio.load();
+  testing=false;armed=true;show('ready');
+  tell('ready');
+  if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  if(navigator.wakeLock)wake=await safe(()=>navigator.wakeLock.request('screen'));
+};
+document.addEventListener('visibilitychange',async()=>{if(armed&&document.visibilityState==='visible'&&navigator.wakeLock)wake=await safe(()=>navigator.wakeLock.request('screen'))});
+$('test').onclick=()=>{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  if(vozURL)vozAudio=new Audio(vozURL);
+  testing=true;startCall();
+};
+let taps=[];
+$('ready').addEventListener('pointerdown',e=>{
+  if(e.clientX>120||e.clientY>120){taps=[];return}
+  const n=Date.now();taps=taps.filter(t=>n-t<1500);taps.push(n);
+  if(taps.length>=3){taps=[];if(!inCall)startCall()}
+});
+$('answer').onclick=()=>{
+  stopRing();
+  $('btns').style.display='none';
+  $('callSub').textContent='en llamada…';
+  tell('answered');
+  if(vozAudio){vozAudio.currentTime=0;vozAudio.play().catch(()=>{});vozAudio.onended=()=>endCall('llamada finalizada')}
+};
+$('decline').onclick=()=>{
+  stopRing();
+  $('callSub').textContent='llamada rechazada';$('btns').style.display='none';
+  tell('declined');
+  setTimeout(()=>{if(testing){inCall=false;show('setup')}else startCall()},5000);
+};
 </script>
 </body>
 </html>
