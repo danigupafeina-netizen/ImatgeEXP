@@ -190,6 +190,8 @@ const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('hmoto',1);r.onupgr
 const idbPut=async(k,v)=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
 const idbGet=async k=>{const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})};
 const idbDel=async k=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})};
+async function findFile(base){for(const e of ['mp3','m4a','wav','ogg','aac']){const u=base+'.'+e;if(await exists(u))return u}return null}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 async function exists(u){try{const r=await fetch(u,{method:'HEAD',cache:'no-store'});return r.ok&&!/text\/html/.test(r.headers.get('content-type')||'')}catch(e){return false}}
 
 $('code').value=LS('code')||'hellomoto2026';
@@ -197,12 +199,13 @@ $('code').oninput=()=>LSset('code',$('code').value);
 $('nombre').value='Dr. House';
 
 async function loadConfig(){
+  let fv,fr;
   const sv=await safe(()=>idbGet('voz')), sr=await safe(()=>idbGet('ring'));
   if(sv){vozURL=URL.createObjectURL(sv);$('vozInfo').textContent='Guardado: '+(sv.name||'audio')}
-  else if(await exists('audio.mp3')){vozURL='audio.mp3';$('vozInfo').textContent='Usando audio.mp3 del repositorio'}
-  else{vozURL=null;$('vozInfo').textContent='Todavía no hay audio. Elige uno.'}
+  else if(fv=await findFile('audio')){vozURL=fv;$('vozInfo').textContent='Usando '+fv+' del repositorio'}
+  else{vozURL=null;$('vozInfo').textContent='No encuentro audio.mp3 en GitHub. Súbelo con ese nombre, o elige un audio aquí.'}
   if(sr){ringURL=URL.createObjectURL(sr);$('ringInfo').textContent='Guardado: '+(sr.name||'tono')}
-  else if(await exists('tono.mp3')){ringURL='tono.mp3';$('ringInfo').textContent='Usando tono.mp3 del repositorio'}
+  else if(fr=await findFile('tono')){ringURL=fr;$('ringInfo').textContent='Usando '+fr+' del repositorio'}
   else{ringURL=null;$('ringInfo').textContent='Sin tono propio: suena un tono de teléfono normal.'}
   $('arm').disabled=!vozURL;
   $('cfg').open=!vozURL;
